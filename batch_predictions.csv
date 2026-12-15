@@ -1,0 +1,7 @@
+image_path,predicted_class,confidence_%,decision
+dataset/NEU-CLS/Sc_1.bmp,Scratches,100,FAIL
+dataset/NEU-CLS/Cr_5.bmp,Crazing,100,FAIL
+dataset/NEU-CLS/PS_10.bmp,Pitted Surface,99.97,FAIL
+dataset/NEU-CLS/In_20.bmp,Inclusion,99.77,FAIL
+dataset/NEU-CLS/Pa_30.bmp,Patches,100,FAIL
+dataset/NEU-CLS/RS_40.bmp,Rolled-in Scale,100,FAIL

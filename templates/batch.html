@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Batch Classification</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f2f4f7; margin: 0; color: #222; }
+    header { background: #1f3a5f; color: #fff; padding: 18px 30px; }
+    header h1 { margin: 0 0 8px 0; font-size: 22px; }
+    header a { color: #fff; margin-right: 18px; text-decoration: none; font-size: 14px; }
+    main { max-width: 900px; margin: 25px auto; padding: 0 15px; }
+    .card { background: #fff; border-radius: 8px; padding: 22px; margin-bottom: 20px;
+            box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+    button, .btn { background: #1f3a5f; color: #fff; border: 0; padding: 10px 22px;
+             border-radius: 5px; font-size: 15px; cursor: pointer; text-decoration: none;
+             display: inline-block; }
+    .error { background: #fdecea; color: #a12622; padding: 10px 14px; border-radius: 5px; }
+    table { border-collapse: collapse; width: 100%; }
+    td, th { padding: 6px 10px; border-bottom: 1px solid #ddd; text-align: left; font-size: 14px; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Industrial Surface Defect Detection</h1>
+  <a href="/">Single image</a>
+  <a href="/batch">Batch CSV</a>
+  <a href="/simulate">Conveyor simulation</a>
+</header>
+<main>
+  <div class="card">
+    <h2>Batch classification</h2>
+    <p>Upload a CSV with one column named <b>image_path</b>.</p>
+    <form action="/batch" method="post" enctype="multipart/form-data">
+      <input type="file" name="csv_file" accept=".csv" required>
+      <button type="submit">Classify batch</button>
+    </form>
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  </div>
+
+  {% if summary %}
+  <div class="card">
+    <h2>Summary</h2>
+    <p>Total rows: <b>{{ summary.total }}</b> |
+       Classified: <b>{{ summary.classified }}</b> |
+       Errors: <b>{{ summary.errors }}</b></p>
+    <ul>
+      {% for name, n in summary.counts.items() %}
+      <li>{{ name }}: {{ n }}</li>
+      {% endfor %}
+    </ul>
+    <a class="btn" href="/batch/download">Download results (CSV)</a>
+  </div>
+
+  <div class="card">
+    <h2>Predictions</h2>
+    <table>
+      <tr><th>Image path</th><th>Predicted class</th><th>Confidence %</th><th>Decision</th></tr>
+      {% for r in rows %}
+      <tr><td>{{ r.image_path }}</td><td>{{ r.predicted_class }}</td>
+          <td>{{ r["confidence_%"] }}</td><td>{{ r.decision }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% endif %}
+</main>
+</body>
+</html>

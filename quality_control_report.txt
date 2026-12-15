@@ -1,0 +1,28 @@
+QUALITY CONTROL REPORT
+Industrial Surface Defect Detection (EfficientNetB0)
+========================================================
+Generated        : 2026-12-14 20:00:55
+Images simulated : 500 (sampled from NEU-CLS with replacement, seed 42)
+Severity rule    : OFF (any defect = FAIL)
+
+RESULTS
+  PASS   : 0
+  FAIL   : 499
+  REVIEW : 1
+  Pass rate   : 0.0%
+  Defect rate : 100.0%
+
+DEFECT STATISTICS (predicted class)
+  Rolled-in Scale    94  (18.8%)
+  Crazing            89  (17.8%)
+  Pitted Surface     87  (17.4%)
+  Inclusion          80  (16.0%)
+  Patches            77  (15.4%)
+  Scratches          73  (14.6%)
+
+Most common defect: Rolled-in Scale
+Processing: 66.6 s total, 133.1 ms per image (full pipeline)
+
+NOTE: This simulation demonstrates the workflow. It uses
+NEU-CLS images, some seen during training, so it does not
+measure accuracy. Test-set results are in the project report.

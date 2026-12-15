@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Industrial Surface Defect Detection</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f2f4f7; margin: 0; color: #222; }
+    header { background: #1f3a5f; color: #fff; padding: 18px 30px; }
+    header h1 { margin: 0 0 8px 0; font-size: 22px; }
+    header a { color: #fff; margin-right: 18px; text-decoration: none; font-size: 14px; }
+    main { max-width: 900px; margin: 25px auto; padding: 0 15px; }
+    .card { background: #fff; border-radius: 8px; padding: 22px; margin-bottom: 20px;
+            box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+    button { background: #1f3a5f; color: #fff; border: 0; padding: 10px 22px;
+             border-radius: 5px; font-size: 15px; cursor: pointer; }
+    .error { background: #fdecea; color: #a12622; padding: 10px 14px; border-radius: 5px; }
+    .images { display: flex; gap: 20px; flex-wrap: wrap; }
+    .images figure { margin: 0; text-align: center; }
+    .images img { width: 224px; height: 224px; object-fit: contain;
+                  border: 1px solid #ccc; background: #fafafa; }
+    .badge { display: inline-block; padding: 8px 22px; border-radius: 6px;
+             color: #fff; font-weight: bold; font-size: 22px; }
+    .FAIL { background: #c0392b; }
+    .PASS { background: #2e8b57; }
+    .REVIEW { background: #d98c00; }
+    table { border-collapse: collapse; width: 100%; max-width: 420px; }
+    td, th { padding: 6px 10px; border-bottom: 1px solid #ddd; text-align: left; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Industrial Surface Defect Detection</h1>
+  <a href="/">Single image</a>
+  <a href="/batch">Batch CSV</a>
+  <a href="/simulate">Conveyor simulation</a>
+</header>
+<main>
+  <div class="card">
+    <h2>Single image classification</h2>
+    <form action="/predict" method="post" enctype="multipart/form-data">
+      <input type="file" name="image" accept=".bmp,.png,.jpg,.jpeg" required>
+      <button type="submit">Classify</button>
+    </form>
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  </div>
+
+  {% if result %}
+  <div class="card">
+    <h2>Result</h2>
+    <p><span class="badge {{ result.decision }}">{{ result.decision }}</span></p>
+    <p><b>Predicted defect:</b> {{ result.class_name }}<br>
+       <b>Confidence:</b> {{ result.confidence }}%<br>
+       <b>Processing time:</b> {{ result.time_ms }} ms
+       (preprocessing + prediction; Grad-CAM not included)</p>
+
+    <div class="images">
+      <figure>
+        <img src="{{ url_for('static', filename=result.upload_url) }}" alt="Uploaded image">
+        <figcaption>Uploaded image</figcaption>
+      </figure>
+      <figure>
+        <img src="{{ url_for('static', filename=result.gradcam_url) }}" alt="Grad-CAM">
+        <figcaption>Grad-CAM heatmap (red = most influence)</figcaption>
+      </figure>
+    </div>
+
+    <h3>All class probabilities</h3>
+    <table>
+      <tr><th>Class</th><th>Probability</th></tr>
+      {% for name, p in result.probs %}
+      <tr><td>{{ name }}</td><td>{{ p }}%</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% endif %}
+</main>
+</body>
+</html>

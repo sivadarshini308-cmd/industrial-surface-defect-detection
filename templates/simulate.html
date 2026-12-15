@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conveyor Simulation</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f2f4f7; margin: 0; color: #222; }
+    header { background: #1f3a5f; color: #fff; padding: 18px 30px; }
+    header h1 { margin: 0 0 8px 0; font-size: 22px; }
+    header a { color: #fff; margin-right: 18px; text-decoration: none; font-size: 14px; }
+    main { max-width: 900px; margin: 25px auto; padding: 0 15px; }
+    .card { background: #fff; border-radius: 8px; padding: 22px; margin-bottom: 20px;
+            box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+    button, .btn { background: #1f3a5f; color: #fff; border: 0; padding: 10px 22px;
+             border-radius: 5px; font-size: 15px; cursor: pointer; text-decoration: none;
+             display: inline-block; margin-right: 10px; }
+    .kpis { display: flex; gap: 15px; flex-wrap: wrap; }
+    .kpi { background: #eef2f7; border-radius: 8px; padding: 14px 20px; min-width: 130px; }
+    .kpi b { font-size: 24px; display: block; }
+    table { border-collapse: collapse; width: 100%; max-width: 500px; }
+    td, th { padding: 6px 10px; border-bottom: 1px solid #ddd; text-align: left; }
+    .bar { background: #1f3a5f; height: 14px; border-radius: 3px; min-width: 2px; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Industrial Surface Defect Detection</h1>
+  <a href="/">Single image</a>
+  <a href="/batch">Batch CSV</a>
+  <a href="/simulate">Conveyor simulation</a>
+</header>
+<main>
+  <div class="card">
+    <h2>Conveyor simulation</h2>
+    <p>Classifies 500 images one after another, like items on a conveyor belt.
+       Images are sampled from NEU-CLS (fixed seed, with replacement).
+       This demonstrates the workflow and is <b>not</b> an accuracy test.</p>
+    <form method="post" onsubmit="this.querySelector('button').innerText='Running... please wait';">
+      <button type="submit">Start simulation (500 images)</button>
+    </form>
+    <p><small>Takes about 1 to 2 minutes. Do not close the page.</small></p>
+  </div>
+
+  {% if stats %}
+  <div class="card">
+    <h2>Results</h2>
+    <div class="kpis">
+      <div class="kpi"><b>{{ stats.total }}</b>Images</div>
+      <div class="kpi"><b>{{ stats.pass_rate }}%</b>Pass rate</div>
+      <div class="kpi"><b>{{ stats.defect_rate }}%</b>Defect rate</div>
+      <div class="kpi"><b>{{ stats.ms_per_image }} ms</b>Per image</div>
+    </div>
+    <p>PASS: {{ stats.pass }} | FAIL: {{ stats.fail }} | REVIEW: {{ stats.review }}
+       | Severity rule: {{ 'ON' if stats.severity_mode else 'OFF' }}</p>
+
+    <h3>Defect statistics</h3>
+    <table>
+      <tr><th>Defect</th><th>Count</th><th>Share</th></tr>
+      {% for name, n in stats.class_counts.items() %}
+      {% set share = (n / stats.total * 100) | round(1) %}
+      <tr>
+        <td>{{ name }}</td>
+        <td>{{ n }}</td>
+        <td>
+          <div class="bar" data-share="{{ share }}"></div>
+          {{ share }}%
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+    <p><b>Most common defect:</b> {{ stats.most_common }}</p>
+
+    <a class="btn" href="/report/download">Download QC report (.txt)</a>
+    <a class="btn" href="/simulate/download">Download all results (.csv)</a>
+  </div>
+  {% endif %}
+</main>
+
+<script>
+  window.addEventListener("load", function () {
+    document.querySelectorAll(".bar").forEach(function (el) {
+      el.style.width = (parseFloat(el.dataset.share) * 4) + "px";
+    });
+  });
+</script>
+</body>
+</html>
